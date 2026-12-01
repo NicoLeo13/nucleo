@@ -1,0 +1,147 @@
+{
+  "componentes": [
+    {
+      "id": "rtx-4090",
+      "nombre": "ASUS Strix GeForce RTX 4090",
+      "spec": "24 GB GDDR6X · bus de 384 bits · PCIe 4.0 · tres ventiladores",
+      "precio": 1450,
+      "foto": "assets/asus-strix-rtx-4090-operational-corner-view.jpg",
+      "alt": "Tarjeta de video ASUS Strix GeForce RTX 4090 instalada en una PC, con la etiqueta GeForce RTX a la vista.",
+      "ancho": 1920,
+      "alto": 1440,
+      "fotoBaja": false,
+      "etiqueta": "Más vendido",
+      "stock": 2
+    },
+    {
+      "id": "ryzen-7-5800x",
+      "nombre": "AMD Ryzen 7 5800X",
+      "spec": "8 núcleos y 16 hilos · 3,8 GHz · socket AM4 · 65 W",
+      "precio": 95,
+      "foto": "assets/amd-ryzen-7-5800x-19339.jpg",
+      "alt": "Procesador AMD Ryzen 7 5800X, con el nombre grabado en la tapa de metal.",
+      "ancho": 1920,
+      "alto": 1863,
+      "fotoBaja": false,
+      "etiqueta": null,
+      "stock": 6
+    },
+    {
+      "id": "samsung-980-pro",
+      "nombre": "Samsung 980 PRO 1TB",
+      "spec": "1 TB · NVMe PCIe 4.0 formato M.2 · hasta 7.000 MB/s de lectura",
+      "precio": 69,
+      "foto": "assets/samsung-980-pro-pcie-4-0-nvme.jpg",
+      "alt": "Disco SSD Samsung 980 PRO de 1 TB, con la etiqueta del modelo MZ-V8P1T0 a la vista.",
+      "ancho": 1920,
+      "alto": 686,
+      "fotoBaja": true,
+      "etiqueta": "Oferta",
+      "stock": 4
+    },
+    {
+      "id": "ddr4-16gb",
+      "nombre": "Memoria DDR4 16 GB",
+      "spec": "16 GB · un módulo (DIMM) de escritorio · DDR4",
+      "precio": 25,
+      "foto": "assets/16-gib-ddr4-ram-riegel-ram019fix-small.png",
+      "alt": "Módulo de memoria DDR4 de 16 GB, visto de frente y con sus ocho chips.",
+      "ancho": 1920,
+      "alto": 467,
+      "fotoBaja": true,
+      "etiqueta": null,
+      "stock": 0
+    },
+    {
+      "id": "asrock-ab350m",
+      "nombre": "ASRock AB350M Pro4",
+      "spec": "Socket AM4 · micro ATX · 4 ranuras DDR4 · M.2 y PCIe 3.0",
+      "precio": 79,
+      "foto": "assets/asrock-ab350m-pro4.jpg",
+      "alt": "Placa madre ASRock AB350M Pro4 vista desde arriba, sobre un fondo blanco.",
+      "ancho": 1920,
+      "alto": 1440,
+      "fotoBaja": false,
+      "etiqueta": null,
+      "stock": 3
+    },
+    {
+      "id": "gabinete-kolink",
+      "nombre": "Gabinete Kolink Observatory RGB",
+      "spec": "Midi tower · vidrio templado · tres ventiladores RGB · ATX",
+      "precio": 85,
+      "foto": "assets/gabinete-kolink-observatory-rgb.jpg",
+      "alt": "Gabinete Kolink Observatory RGB negro, con el frente de vidrio y tres ventiladores a la vista.",
+      "ancho": 1920,
+      "alto": 1280,
+      "fotoBaja": false,
+      "etiqueta": null,
+      "stock": 5
+    },
+    {
+      "id": "fuente-850w",
+      "nombre": "Fuente modular 850 W",
+      "spec": "850 W · 80 Plus Gold · totalmente modular · ATX",
+      "precio": 119,
+      "foto": "assets/fuente-atx-modular.jpg",
+      "alt": "Fuente de alimentación modular vista de atrás, con los conectores y los cables enchufados.",
+      "ancho": 1920,
+      "alto": 1371,
+      "fotoBaja": false,
+      "etiqueta": null,
+      "stock": 2
+    },
+    {
+      "id": "cooler-noctua",
+      "nombre": "Cooler Noctua NH-U12P",
+      "spec": "Disipador de torre · ventilador de 120 mm · para socket AM4 y LGA",
+      "precio": 45,
+      "foto": "assets/cooler-noctua-nh-u12p.jpg",
+      "alt": "Cooler Noctua NH-U12P con su ventilador marrón y las aletas de aluminio.",
+      "ancho": 1200,
+      "alto": 1266,
+      "fotoBaja": false,
+      "etiqueta": null,
+      "stock": 7
+    }
+  ],
+  "notebooks": [
+    {
+      "id": "hp-elitebook-840-g8",
+      "nombre": "HP EliteBook 840 G8",
+      "uso": "Para oficina. refurbished, con seis meses de garantía.",
+      "specs": [
+        { "dato": "Procesador", "valor": "Intel Core i5 o i7 de 11.ª generación" },
+        { "dato": "Memoria", "valor": "8 o 16 GB DDR4" },
+        { "dato": "Disco", "valor": "SSD de 256 o 512 GB" },
+        { "dato": "Sistema", "valor": "Windows 10 Pro" },
+        { "dato": "Conectividad", "valor": "USB-C, USB-A, HDMI y Ethernet" }
+      ],
+      "precio": 329,
+      "foto": "assets/hp-elitebook-840-g8.png",
+      "alt": "Notebook HP EliteBook 840 G8 abierta, de plateada, con el logo de HP en el marco de la pantalla.",
+      "ancho": 1920,
+      "alto": 1773,
+      "stock": 2
+    },
+    {
+      "id": "lenovo-thinkpad-t14",
+      "nombre": "Lenovo ThinkPad T14 Gen 2 AMD",
+      "uso": "Para estudio y trabajo. refurbished, como nuevo.",
+      "specs": [
+        { "dato": "Procesador", "valor": "AMD Ryzen PRO de 6000" },
+        { "dato": "Pantalla", "valor": "14 pulgadas" },
+        { "dato": "Memoria", "valor": "16 GB DDR4 (ampliable)" },
+        { "dato": "Disco", "valor": "SSD NVMe de 512 GB" },
+        { "dato": "Sistema", "valor": "Windows 11 Pro" },
+        { "dato": "Conectividad", "valor": "Thunderbolt 4, USB-A, HDMI" }
+      ],
+      "precio": 429,
+      "foto": "assets/lenovo-thinkpad-t14-gen-2-amd.jpg",
+      "alt": "Notebook Lenovo ThinkPad T14 Gen 2 con AMD abierta sobre un escritorio de madera.",
+      "ancho": 1920,
+      "alto": 1280,
+      "stock": 1
+    }
+  ]
+}

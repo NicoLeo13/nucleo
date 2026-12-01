@@ -18,6 +18,10 @@
     />
 
     <link rel="stylesheet" href="styles.css" />
+
+    <!-- defer: el navegador descarga el script y lo ejecuta al final,
+         cuando el HTML ya está leído. -->
+    <script src="app.js" defer></script>
   </head>
 
   <body>
@@ -82,84 +86,29 @@
         </div>
       </section>
 
-      <!-- ============ COMPONENTES (Flexbox) ============ -->
+      <!-- ============ COMPONENTES ============ -->
+      <!-- app.js pide productos.json y arma una tarjeta por cada producto. -->
       <section class="seccion" id="productos">
         <div class="contenedor">
           <h2 class="seccion__titulo">Componentes</h2>
           <p class="seccion__bajada">
-            Cuatro piezas revisadas una por una. Precios en dólares, con seis
+            Ocho piezas revisadas una por una. Precios en dólares, con seis
             meses de garantía.
           </p>
 
-          <ul class="productos">
-            <li class="producto">
-              <img
-                class="producto__foto"
-                src="assets/asus-strix-rtx-4090-operational-corner-view.jpg"
-                alt="Tarjeta de video ASUS Strix GeForce RTX 4090 instalada en una PC, con la etiqueta GeForce RTX a la vista."
-                width="1920"
-                height="1440"
-                loading="lazy"
-              />
-              <h3 class="producto__nombre">ASUS Strix GeForce RTX 4090</h3>
-              <p class="producto__spec">
-                24 GB GDDR6X · bus de 384 bits · PCIe 4.0 · tres ventiladores
-              </p>
-              <p class="producto__precio">US$ 1.450</p>
-              <a class="boton boton--chico" href="#contacto">Consultar</a>
-            </li>
+          <noscript>
+            <p class="estado estado--error">
+              Esta página usa JavaScript para mostrar el catálogo. Activalo en
+              tu navegador para ver los productos.
+            </p>
+          </noscript>
 
-            <li class="producto">
-              <img
-                class="producto__foto"
-                src="assets/amd-ryzen-7-5800x-19339.jpg"
-                alt="Procesador AMD Ryzen 7 5800X, con el nombre grabado en la tapa de metal."
-                width="1920"
-                height="1863"
-                loading="lazy"
-              />
-              <h3 class="producto__nombre">AMD Ryzen 7 5800X</h3>
-              <p class="producto__spec">
-                8 núcleos y 16 hilos · 3,8 GHz · socket AM4 · 65 W
-              </p>
-              <p class="producto__precio">US$ 95</p>
-              <a class="boton boton--chico" href="#contacto">Consultar</a>
-            </li>
-
-            <li class="producto">
-              <img
-                class="producto__foto producto__foto--baja"
-                src="assets/samsung-980-pro-pcie-4-0-nvme.jpg"
-                alt="Disco SSD Samsung 980 PRO de 1 TB, con la etiqueta del modelo MZ-V8P1T0 a la vista."
-                width="1920"
-                height="686"
-                loading="lazy"
-              />
-              <h3 class="producto__nombre">Samsung 980 PRO 1TB</h3>
-              <p class="producto__spec">
-                1 TB · NVMe PCIe 4.0 formato M.2 · hasta 7.000 MB/s de lectura
-              </p>
-              <p class="producto__precio">US$ 69</p>
-              <a class="boton boton--chico" href="#contacto">Consultar</a>
-            </li>
-
-            <li class="producto">
-              <img
-                class="producto__foto producto__foto--baja"
-                src="assets/16-gib-ddr4-ram-riegel-ram019fix-small.png"
-                alt="Módulo de memoria DDR4 de 16 GB, visto de frente y con sus ocho chips."
-                width="1920"
-                height="467"
-                loading="lazy"
-              />
-              <h3 class="producto__nombre">Memoria DDR4 16 GB</h3>
-              <p class="producto__spec">
-                16 GB · un módulo (DIMM) de escritorio · DDR4
-              </p>
-              <p class="producto__precio">US$ 25</p>
-              <a class="boton boton--chico" href="#contacto">Consultar</a>
-            </li>
-          </ul>
+          <ul
+            class="productos"
+            id="lista-componentes"
+            aria-busy="true"
+            aria-live="polite"
+          ></ul>
         </div>
       </section>
 
@@ -173,69 +122,7 @@
             entregarlos.
           </p>
 
-          <div class="notebooks">
-            <article class="notebook">
-              <img
-                class="notebook__foto"
-                src="assets/hp-elitebook-840-g8.png"
-                alt="Notebook HP EliteBook 840 G8 abierta, de plateada, con el logo de HP en el marco de la pantalla."
-                width="1920"
-                height="1773"
-                loading="lazy"
-              />
-              <div class="notebook__datos">
-                <h3 class="notebook__nombre">HP EliteBook 840 G8</h3>
-                <p class="notebook__uso">
-                  Para oficina. refurbished, con seis meses de garantía.
-                </p>
-
-                <ul class="specs">
-                  <li>
-                    <span>Procesador</span> Intel Core i5 o i7 de 11.ª
-                    generación
-                  </li>
-                  <li><span>Memoria</span> 8 o 16 GB DDR4</li>
-                  <li><span>Disco</span> SSD de 256 o 512 GB</li>
-                  <li><span>Sistema</span> Windows 10 Pro</li>
-                  <li>
-                    <span>Conectividad</span> USB-C, USB-A, HDMI y Ethernet
-                  </li>
-                </ul>
-
-                <p class="notebook__precio">US$ 329</p>
-                <a class="boton boton--chico" href="#contacto">Consultar</a>
-              </div>
-            </article>
-
-            <article class="notebook">
-              <img
-                class="notebook__foto"
-                src="assets/lenovo-thinkpad-t14-gen-2-amd.jpg"
-                alt="Notebook Lenovo ThinkPad T14 Gen 2 con AMD abierta sobre un escritorio de madera."
-                width="1920"
-                height="1280"
-                loading="lazy"
-              />
-              <div class="notebook__datos">
-                <h3 class="notebook__nombre">Lenovo ThinkPad T14 Gen 2 AMD</h3>
-                <p class="notebook__uso">
-                  Para estudio y trabajo. refurbished, como nuevo.
-                </p>
-
-                <ul class="specs">
-                  <li><span>Procesador</span> AMD Ryzen PRO de 6000</li>
-                  <li><span>Pantalla</span> 14 pulgadas</li>
-                  <li><span>Memoria</span> 16 GB DDR4 (ampliable)</li>
-                  <li><span>Disco</span> SSD NVMe de 512 GB</li>
-                  <li><span>Sistema</span> Windows 11 Pro</li>
-                  <li><span>Conectividad</span> Thunderbolt 4, USB-A, HDMI</li>
-                </ul>
-
-                <p class="notebook__precio">US$ 429</p>
-                <a class="boton boton--chico" href="#contacto">Consultar</a>
-              </div>
-            </article>
-          </div>
+          <div class="notebooks" id="lista-notebooks"></div>
         </div>
       </section>
 
@@ -346,8 +233,11 @@
           Benlisquare (CC BY-SA 4.0) · Ryzen 7 5800X, de Michael Wolf (CC BY-SA
           3.0) · Samsung 980 PRO, de D-Kuru (CC BY-SA 4.0) · módulo DDR4, de
           PantheraLeo1359531 (CC BY 4.0) · HP EliteBook 840 G8, de Infinatious
-          (CC BY-SA 4.0) · ThinkPad T14 Gen 2, de ThinhproVN (CC BY-SA 4.0).
-          Licencias en commons.wikimedia.org.
+          (CC BY-SA 4.0) · ThinkPad T14 Gen 2, de ThinhproVN (CC BY-SA 4.0) ·
+          placa ASRock AB350M, de Ilya Plekhanov (CC BY-SA 4.0) · gabinete
+          Kolink, de PantheraLeo1359531 (CC BY 4.0) · fuente modular, de
+          Project Kei (CC BY-SA 4.0) · cooler Noctua, de Eric Gaba (CC BY-SA
+          3.0). Licencias en commons.wikimedia.org.
         </p>
       </div>
     </footer>

@@ -8,7 +8,7 @@
    5. Header fijo y navegación
    6. Portada
    7. Secciones
-   8. Productos (Flexbox)
+   8. Productos (Grid)
    9. Notebooks
    10. Reseñas (Grid)
    11. Contacto y formulario
@@ -33,6 +33,7 @@
   --acento: #fe640b; /* el nucleo del logo y los detalles */
   --acento-oscuro: #e55900; /* los precios */
   --verde: #40a02b;
+  --peligro: #d20f39; /* sin stock y errores */
 
   --pie-fondo: #4c4f69;
   --pie-texto: #eff1f5;
@@ -297,16 +298,16 @@ a {
 }
 
 /* =====================================================================
-   8. PRODUCTOS (Flexbox)
+   8. PRODUCTOS (CSS Grid)
+   La grilla reparte las tarjetas sola: caben todas las que entren.
    ===================================================================== */
 .productos {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 24px;
 }
 
 .producto {
-  flex: 1 1 200px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -325,18 +326,43 @@ a {
   transform: translateY(-4px);
 }
 
+/* El marco recorta la foto: al pasar el mouse la foto crece adentro. */
+.producto__marco {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background-color: var(--fondo-2);
+}
+
 .producto__foto {
   width: 100%;
   height: 200px;
   object-fit: cover;
-  border-radius: 10px;
-  background-color: var(--fondo-2);
-  border: 1px solid var(--borde);
+  transition: transform 0.3s ease;
+}
+
+.producto:hover .producto__foto {
+  transform: scale(1.04);
 }
 
 /* Para las piezas largas y bajas, como los discos */
 .producto__foto--baja {
   height: 130px;
+}
+
+/* La etiqueta de "Oferta" o "Más vendido" va sobre la foto. */
+.etiqueta {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--acento-oscuro);
+  color: var(--blanco);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .producto__nombre {
@@ -350,10 +376,136 @@ a {
   flex: 1;
 }
 
+/* Precio a la izquierda y stock a la derecha, siempre al pie de la tarjeta. */
+.producto__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: auto;
+}
+
 .producto__precio {
   font-size: 22px;
   font-weight: 700;
   color: var(--acento-oscuro);
+}
+
+.producto__stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.producto__stock::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.producto__stock--ok {
+  color: var(--verde);
+}
+
+.producto__stock--pocas {
+  color: var(--acento-oscuro);
+}
+
+.producto__stock--agotado {
+  color: var(--peligro);
+}
+
+/* El enlace de consulta, discreto, debajo del precio. */
+.producto__consultar {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primario);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  align-self: flex-start;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.producto__consultar:hover {
+  color: var(--primario-oscuro);
+  border-bottom-color: var(--primario-oscuro);
+}
+
+/* =====================================================================
+   8b. ESTADOS: esqueletos de carga y mensajes
+   Mientras `fetch` trae el JSON se ven tarjetas grises que laten.
+   ===================================================================== */
+.esqueleto {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--fondo-2) 25%,
+    var(--blanco) 50%,
+    var(--fondo-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: brillo 1.2s linear infinite;
+}
+
+.esqueleto--foto {
+  height: 200px;
+}
+
+.esqueleto--titulo {
+  height: 22px;
+  width: 70%;
+}
+
+.esqueleto--texto {
+  height: 14px;
+  width: 90%;
+}
+
+.esqueleto--precio {
+  height: 26px;
+  width: 40%;
+}
+
+@keyframes brillo {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.producto--esqueleto {
+  pointer-events: none;
+}
+
+.producto--esqueleto:hover {
+  transform: none;
+  box-shadow: var(--sombra-1);
+}
+
+/* Un mensaje que ocupa todo el ancho de la grilla. */
+.estado {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background-color: var(--blanco);
+  font-size: 15px;
+}
+
+.estado--error {
+  border-color: var(--peligro);
+  color: var(--peligro);
 }
 
 /* =====================================================================
@@ -607,12 +759,14 @@ a {
     font-size: 26px;
   }
 
-  .productos,
+  .productos {
+    grid-template-columns: 1fr;
+  }
+
   .resenas {
     display: block;
   }
 
-  .producto,
   .resena {
     margin-bottom: 20px;
   }

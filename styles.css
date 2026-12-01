@@ -13,7 +13,8 @@
    10. Reseñas (Grid)
    11. Contacto y formulario
    12. Footer
-   13. Media queries
+   13. Carrito lateral y avisos
+   14. Media queries
    ===================================================================== */
 
 /* =====================================================================
@@ -38,6 +39,9 @@
   --pie-fondo: #4c4f69;
   --pie-texto: #eff1f5;
 
+  /* Velo oscuro que tapa la página cuando se abre el carrito */
+  --velo: rgba(76, 79, 105, 0.45);
+
   /* Sombras al estilo de los módulos Material */
   --sombra-1:
     0 1px 2px rgba(76, 79, 105, 0.08), 0 1px 3px rgba(76, 79, 105, 0.06);
@@ -58,6 +62,11 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* El atributo `hidden` de HTML tiene que ganarle a cualquier display. */
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -159,6 +168,21 @@ a {
   align-self: flex-start;
 }
 
+/* Ocupa todo el ancho disponible (por ejemplo, dentro de una tarjeta). */
+.boton--ancho {
+  width: 100%;
+  text-align: center;
+  align-self: stretch;
+}
+
+.boton:disabled {
+  background-color: var(--fondo-2);
+  color: var(--tinta);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .boton--acento {
   background-color: var(--blanco);
   color: var(--primario);
@@ -248,6 +272,62 @@ a {
 .nav__lista a:hover {
   color: var(--primario);
   border-bottom-color: var(--primario);
+}
+
+/* Botón del carrito, a la derecha del menú. */
+.carrito-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background-color: var(--blanco);
+  color: var(--tinta);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.carrito-boton:hover {
+  border-color: var(--primario);
+  color: var(--primario);
+  box-shadow: var(--sombra-1);
+}
+
+.carrito-boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.carrito-boton__icono {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.carrito-boton__contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--acento);
+  color: var(--blanco);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* =====================================================================
@@ -436,6 +516,15 @@ a {
 .producto__consultar:hover {
   color: var(--primario-oscuro);
   border-bottom-color: var(--primario-oscuro);
+}
+
+/* Botón de compra y enlace de consulta, uno debajo del otro. */
+.producto__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 /* =====================================================================
@@ -694,7 +783,262 @@ a {
 }
 
 /* =====================================================================
-   13. MEDIA QUERIES
+   13. CARRITO LATERAL Y AVISOS
+   El panel vive fuera de la pantalla (translateX) y entra al sumar la
+   clase .carrito--abierto desde app.js.
+   ===================================================================== */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background-color: var(--velo);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.velo--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.carrito {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(400px, 100%);
+  height: 100%;
+  padding: 20px;
+  background-color: var(--blanco);
+  box-shadow: var(--sombra-3);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease,
+    visibility 0.3s ease;
+}
+
+.carrito--abierto {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+/* Mientras el panel está abierto, la página de atrás no scrollea. */
+body.sin-scroll {
+  overflow: hidden;
+}
+
+.carrito__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.carrito__titulo {
+  font-size: 22px;
+}
+
+.carrito__cerrar {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--fondo);
+  color: var(--tinta);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.carrito__cerrar:hover {
+  background-color: var(--fondo-2);
+  color: var(--peligro);
+}
+
+.carrito__vacio {
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+.carrito__lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.carrito__pie {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--borde);
+  padding-top: 14px;
+}
+
+.carrito__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.carrito__total strong {
+  font-size: 22px;
+  color: var(--acento-oscuro);
+}
+
+.carrito__nota {
+  font-size: 12px;
+  color: var(--tinta);
+}
+
+.carrito__vaciar {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--peligro);
+  font-family: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Una línea del carrito: foto, datos y botón de sacar. */
+.linea-carrito {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.linea-carrito__foto {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background-color: var(--fondo-2);
+}
+
+.linea-carrito__datos {
+  display: grid;
+  gap: 4px;
+}
+
+.linea-carrito__nombre {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.linea-carrito__precio {
+  font-size: 13px;
+  color: var(--tinta);
+}
+
+.linea-carrito__quitar {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--fondo);
+  color: var(--tinta);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.linea-carrito__quitar:hover {
+  background-color: var(--fondo-2);
+  color: var(--peligro);
+}
+
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cantidad__boton {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background-color: var(--blanco);
+  color: var(--tinta);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cantidad__boton:hover:not(:disabled) {
+  border-color: var(--primario);
+  color: var(--primario);
+}
+
+.cantidad__boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cantidad__valor {
+  min-width: 18px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* El aviso que aparece abajo, tipo notificación. */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  max-width: min(440px, calc(100% - 40px));
+  padding: 12px 20px;
+  border-radius: 999px;
+  background-color: var(--tinta);
+  color: var(--blanco);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: var(--sombra-3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 16px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.aviso--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* =====================================================================
+   14. MEDIA QUERIES
    ===================================================================== */
 
 /* Tablet */
@@ -706,6 +1050,30 @@ a {
 
   .resenas {
     grid-template-columns: 1fr 1fr;
+  }
+
+  /* El logo, los cinco enlaces y el carrito tienen que entrar en una fila. */
+  .encabezado__fila {
+    justify-content: flex-start;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .nav__lista {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav__lista a {
+    font-size: 15px;
+  }
+
+  .carrito-boton {
+    order: 2;
+    margin-left: auto;
   }
 
   .portada__contenido {
@@ -725,12 +1093,19 @@ a {
   }
 
   .encabezado__fila {
-    justify-content: flex-start;
     gap: 6px 20px;
   }
 
-  .nav {
-    width: 100%;
+  .carrito-boton {
+    padding: 8px 12px;
+  }
+
+  .carrito-boton__texto {
+    display: none;
+  }
+
+  .carrito {
+    padding: 16px;
   }
 
   .nav__lista {

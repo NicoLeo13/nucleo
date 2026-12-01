@@ -6,7 +6,9 @@
    1. Datos y utilidades
    2. Cargar el catálogo (async / await)
    3. Dibujar los productos en el DOM
-   4. Arranque
+   4. El carrito (localStorage) y la compra
+   5. Eventos
+   6. Arranque
 
    La página abre con un servidor local (`python3 -m http.server 8000`) porque
    los productos se piden con `fetch`. Sin servidor, el navegador no deja leer
@@ -22,6 +24,13 @@
 // Los dos catálogos. Se llenan cuando termina `cargarCatalogo()`.
 let catalogo = { componentes: [], notebooks: [] };
 
+// El carrito guarda solo el id y la cantidad: {"id": "rtx-4090", "cantidad": 2}.
+// El nombre y el precio salen del catálogo, así no se duplican datos.
+let carrito = [];
+
+// Nombre de la llave con la que el carrito se guarda en el navegador.
+const CLAVE_CARRITO = "nucleo:carrito";
+
 // Atajo para no escribir `document.querySelector` en cada línea.
 const $ = (selector) => document.querySelector(selector);
 
@@ -35,6 +44,19 @@ const formatearPrecio = new Intl.NumberFormat("es-AR", {
 // Referencias a los lugares del HTML donde vamos a escribir.
 const listaComponentes = $("#lista-componentes");
 const listaNotebooks = $("#lista-notebooks");
+
+// Referencias al carrito.
+const botonCarrito = $("#abrir-carrito");
+const contadorCarrito = $("#contador-carrito");
+const panelCarrito = $("#carrito");
+const velo = $("#velo");
+const botonCerrar = $("#cerrar-carrito");
+const listaCarrito = $("#carrito-lista");
+const carritoVacio = $("#carrito-vacio");
+const carritoPie = $("#carrito-pie");
+const totalCarrito = $("#carrito-total");
+const botonComprar = $("#comprar");
+const aviso = $("#aviso");
 
 /* ============================================================================
    2. CARGAR EL CATÁLOGO (async / await)
@@ -93,6 +115,10 @@ function mostrarErrorCatalogo(error) {
 
   mensaje.append(titulo, detalle);
   listaComponentes.replaceChildren(mensaje);
+
+  // Sin catálogo no hay precios ni nombres: el carrito no puede funcionar.
+  // Lo desactivamos para no mostrar un carrito vacío que confunda.
+  botonCarrito.disabled = true;
 }
 
 /* ============================================================================
@@ -144,7 +170,17 @@ function tarjetaComponente(producto) {
       <p class="producto__stock ${claseStock(producto)}">${textoStock(producto)}</p>
     </div>
 
-    <a class="producto__consultar" href="#contacto">Consultar por este componente</a>
+    <div class="producto__acciones">
+      <button
+        class="boton boton--chico boton--ancho"
+        type="button"
+        data-agregar="${producto.id}"
+        ${producto.stock === 0 ? "disabled" : ""}
+      >
+        ${producto.stock === 0 ? "Sin stock" : "Agregar al carrito"}
+      </button>
+      <a class="producto__consultar" href="#contacto">Consultar</a>
+    </div>
   `;
 
   return item;
@@ -182,7 +218,17 @@ function tarjetaNotebook(producto) {
         <p class="notebook__precio">${formatearPrecio.format(producto.precio)}</p>
         <p class="producto__stock ${claseStock(producto)}">${textoStock(producto)}</p>
       </div>
-      <a class="producto__consultar" href="#contacto">Consultar por esta notebook</a>
+      <div class="producto__acciones">
+        <button
+          class="boton boton--chico boton--ancho"
+          type="button"
+          data-agregar="${producto.id}"
+          ${producto.stock === 0 ? "disabled" : ""}
+        >
+          ${producto.stock === 0 ? "Sin stock" : "Agregar al carrito"}
+        </button>
+        <a class="producto__consultar" href="#contacto">Consultar</a>
+      </div>
     </div>
   `;
 
@@ -198,7 +244,341 @@ function dibujarCatalogo() {
 }
 
 /* ============================================================================
-   4. ARRANQUE
+   4. EL CARRITO (localStorage) Y LA COMPRA
+   El carrito es una lista de `{ id, cantidad }`. Se guarda como texto JSON en
+   localStorage: `JSON.stringify` lo convierte a texto y `JSON.parse` lo
+   devuelve a objeto. Así sigue ahí aunque se recargue la página.
+   ============================================================================ */
+
+function leerCarrito() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_CARRITO);
+    if (!guardado) return [];
+
+    const datos = JSON.parse(guardado);
+
+    // Nunca confiamos del todo en lo guardado: puede ser viejo o estar roto.
+    return datos.filter(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        Number.isInteger(item.cantidad) &&
+        item.cantidad > 0,
+    );
+  } catch (error) {
+    console.warn("No pudimos leer el carrito guardado:", error);
+    return [];
+  }
+}
+
+function guardarCarrito() {
+  try {
+    localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito));
+  } catch (error) {
+    console.warn("No pudimos guardar el carrito:", error);
+  }
+}
+
+function productoPorId(id) {
+  return (
+    catalogo.componentes.find((producto) => producto.id === id) ??
+    catalogo.notebooks.find((producto) => producto.id === id) ??
+    null
+  );
+}
+
+// Si el catálogo cambió, descartamos ids que ya no existen y ajustamos las
+// cantidades al stock disponible.
+function normalizarCarrito() {
+  carrito = leerCarrito()
+    .map((item) => {
+      const producto = productoPorId(item.id);
+      if (!producto) return null;
+
+      const cantidad = Math.min(item.cantidad, producto.stock);
+      return cantidad > 0 ? { id: item.id, cantidad } : null;
+    })
+    .filter(Boolean);
+}
+
+function unidadesEnCarrito() {
+  return carrito.reduce((suma, item) => suma + item.cantidad, 0);
+}
+
+function totalDelCarrito() {
+  return carrito.reduce((suma, item) => {
+    const producto = productoPorId(item.id);
+    return suma + (producto ? producto.precio * item.cantidad : 0);
+  }, 0);
+}
+
+function lineaCarrito(item) {
+  const producto = productoPorId(item.id);
+  const fila = document.createElement("li");
+  fila.className = "linea-carrito";
+
+  fila.innerHTML = `
+    <img
+      class="linea-carrito__foto"
+      src="${producto.foto}"
+      alt=""
+      width="64"
+      height="64"
+      loading="lazy"
+    />
+    <div class="linea-carrito__datos">
+      <p class="linea-carrito__nombre">${producto.nombre}</p>
+      <p class="linea-carrito__precio">${formatearPrecio.format(producto.precio)} c/u</p>
+      <div class="cantidad">
+        <button
+          class="cantidad__boton"
+          type="button"
+          data-accion="menos"
+          data-id="${producto.id}"
+          aria-label="Quitar una unidad de ${producto.nombre}"
+        >
+          −
+        </button>
+        <span class="cantidad__valor">${item.cantidad}</span>
+        <button
+          class="cantidad__boton"
+          type="button"
+          data-accion="mas"
+          data-id="${producto.id}"
+          aria-label="Agregar una unidad de ${producto.nombre}"
+          ${item.cantidad >= producto.stock ? "disabled" : ""}
+        >
+          +
+        </button>
+      </div>
+    </div>
+    <button
+      class="linea-carrito__quitar"
+      type="button"
+      data-accion="quitar"
+      data-id="${producto.id}"
+      aria-label="Sacar ${producto.nombre} del carrito"
+    >
+      ×
+    </button>
+  `;
+
+  return fila;
+}
+
+function dibujarCarrito() {
+  const unidades = unidadesEnCarrito();
+
+  contadorCarrito.textContent = unidades;
+  contadorCarrito.hidden = unidades === 0;
+  botonCarrito.setAttribute(
+    "aria-label",
+    unidades === 0
+      ? "Abrir carrito"
+      : `Abrir carrito, ${unidades} ${unidades === 1 ? "producto" : "productos"}`,
+  );
+
+  const hayProductos = carrito.length > 0;
+  carritoVacio.hidden = hayProductos;
+  listaCarrito.hidden = !hayProductos;
+  carritoPie.hidden = !hayProductos;
+
+  totalCarrito.textContent = formatearPrecio.format(totalDelCarrito());
+  listaCarrito.replaceChildren(...carrito.map(lineaCarrito));
+}
+
+function agregarAlCarrito(id) {
+  const producto = productoPorId(id);
+  if (!producto) return;
+
+  const linea = carrito.find((item) => item.id === id);
+  const cantidadActual = linea ? linea.cantidad : 0;
+
+  if (producto.stock === 0) {
+    mostrarAviso(`${producto.nombre} no tiene stock.`);
+    return;
+  }
+
+  if (cantidadActual >= producto.stock) {
+    mostrarAviso(`Ya tenés todas las unidades de ${producto.nombre}.`);
+    return;
+  }
+
+  if (linea) {
+    linea.cantidad += 1;
+  } else {
+    carrito.push({ id, cantidad: 1 });
+  }
+
+  guardarCarrito();
+  dibujarCarrito();
+  mostrarAviso(`Agregaste ${producto.nombre} al carrito.`);
+}
+
+function cambiarCantidad(id, cambio) {
+  const linea = carrito.find((item) => item.id === id);
+  const producto = productoPorId(id);
+  if (!linea || !producto) return;
+
+  const nuevaCantidad = linea.cantidad + cambio;
+
+  // Bajar de uno significa sacar el producto.
+  if (nuevaCantidad < 1) {
+    quitarDelCarrito(id);
+    return;
+  }
+
+  if (nuevaCantidad > producto.stock) {
+    mostrarAviso(`No quedan más unidades de ${producto.nombre}.`);
+    return;
+  }
+
+  linea.cantidad = nuevaCantidad;
+  guardarCarrito();
+  dibujarCarrito();
+}
+
+function quitarDelCarrito(id) {
+  const producto = productoPorId(id);
+
+  carrito = carrito.filter((item) => item.id !== id);
+  guardarCarrito();
+  dibujarCarrito();
+
+  if (producto) mostrarAviso(`Sacaste ${producto.nombre} del carrito.`);
+}
+
+function vaciarCarrito() {
+  if (carrito.length === 0) return;
+
+  // `confirm` devuelve true si la persona acepta y false si cancela.
+  if (!window.confirm("¿Seguro que querés vaciar el carrito?")) return;
+
+  carrito = [];
+  guardarCarrito();
+  dibujarCarrito();
+  mostrarAviso("El carrito quedó vacío.");
+}
+
+// Devuelve una promesa que se resuelve sola después de unos milisegundos.
+// Es la forma más corta de simular la espera de un servidor.
+function esperar(milisegundos) {
+  return new Promise((resolver) => setTimeout(resolver, milisegundos));
+}
+
+// `async` permite usar `await` adentro. El botón se bloquea mientras la
+// promesa está pendiente para que nadie compre dos veces sin querer.
+async function finalizarCompra() {
+  if (carrito.length === 0) return;
+
+  const total = totalDelCarrito();
+
+  botonComprar.disabled = true;
+  botonComprar.textContent = "Procesando…";
+
+  try {
+    await esperar(1200);
+
+    carrito = [];
+    guardarCarrito();
+    dibujarCarrito();
+    cerrarCarrito();
+    mostrarAviso(`Compra simulada por ${formatearPrecio.format(total)}. ¡Gracias!`);
+  } catch (error) {
+    console.error("Falló la compra simulada:", error);
+    mostrarAviso("No pudimos terminar la compra. Probá de nuevo.");
+  } finally {
+    // `finally` corre siempre: con éxito o con error.
+    botonComprar.disabled = false;
+    botonComprar.textContent = "Finalizar compra";
+  }
+}
+
+function abrirCarrito() {
+  panelCarrito.classList.add("carrito--abierto");
+  velo.classList.add("velo--visible");
+  panelCarrito.setAttribute("aria-hidden", "false");
+  botonCarrito.setAttribute("aria-expanded", "true");
+  document.body.classList.add("sin-scroll");
+
+  // Si había un aviso en pantalla, lo escondemos: el panel ya cuenta todo.
+  aviso.classList.remove("aviso--visible");
+
+  // Llevamos el foco al botón de cerrar para poder salir con el teclado.
+  botonCerrar.focus();
+}
+
+function cerrarCarrito() {
+  panelCarrito.classList.remove("carrito--abierto");
+  velo.classList.remove("velo--visible");
+  panelCarrito.setAttribute("aria-hidden", "true");
+  botonCarrito.setAttribute("aria-expanded", "false");
+  document.body.classList.remove("sin-scroll");
+  botonCarrito.focus();
+}
+
+let temporizadorAviso;
+function mostrarAviso(mensaje) {
+  aviso.textContent = mensaje;
+  aviso.classList.add("aviso--visible");
+
+  // Si aparece otro aviso, reiniciamos el reloj del anterior.
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(
+    () => aviso.classList.remove("aviso--visible"),
+    2800,
+  );
+}
+
+/* ============================================================================
+   5. EVENTOS
+   Un solo `click` en todo el documento escucha a los botones que se crean
+   después, aunque no existan todavía cuando arranca la página.
+   ============================================================================ */
+
+document.addEventListener("click", (evento) => {
+  const botonAgregar = evento.target.closest("[data-agregar]");
+  if (botonAgregar) {
+    agregarAlCarrito(botonAgregar.dataset.agregar);
+    return;
+  }
+
+  const botonAccion = evento.target.closest("[data-accion]");
+  if (botonAccion) {
+    const { accion, id } = botonAccion.dataset;
+    if (accion === "mas") cambiarCantidad(id, 1);
+    if (accion === "menos") cambiarCantidad(id, -1);
+    if (accion === "quitar") quitarDelCarrito(id);
+    return;
+  }
+
+  if (evento.target.closest("#abrir-carrito")) {
+    abrirCarrito();
+    return;
+  }
+
+  if (evento.target.closest("#cerrar-carrito") || evento.target.closest("#velo")) {
+    cerrarCarrito();
+    return;
+  }
+
+  if (evento.target.closest("#vaciar-carrito")) {
+    vaciarCarrito();
+    return;
+  }
+
+  if (evento.target.closest("#comprar")) {
+    finalizarCompra();
+  }
+});
+
+document.addEventListener("keydown", (evento) => {
+  const abierto = panelCarrito.classList.contains("carrito--abierto");
+  if (evento.key === "Escape" && abierto) cerrarCarrito();
+});
+
+/* ============================================================================
+   6. ARRANQUE
    El `<script>` lleva `defer`, así que el HTML ya está leído cuando esto
    corre: podemos buscar los elementos sin esperar `DOMContentLoaded`.
    ============================================================================ */
@@ -209,6 +589,12 @@ async function iniciar() {
   try {
     catalogo = await cargarCatalogo();
     dibujarCatalogo();
+
+    // El carrito se lee recién ahora: para dibujarlo hacen falta los precios
+    // y los nombres del catálogo. Si el catálogo no cargó, no lo tocamos.
+    normalizarCarrito();
+    guardarCarrito();
+    dibujarCarrito();
   } catch (error) {
     mostrarErrorCatalogo(error);
   }

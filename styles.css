@@ -1,0 +1,624 @@
+/* =====================================================================
+   Núcleo · styles.css
+   ------------------------------------------------------------------------
+   1. Variables (colores, tipografía y medidas)
+   2. Base
+   3. Contenedor
+   4. Botones
+   5. Header fijo y navegación
+   6. Portada
+   7. Secciones
+   8. Productos (Flexbox)
+   9. Notebooks
+   10. Reseñas (Grid)
+   11. Contacto y formulario
+   12. Footer
+   13. Media queries
+   ===================================================================== */
+
+/* =====================================================================
+   1. VARIABLES
+   ===================================================================== */
+:root {
+  /* Colores: */
+  --fondo: #eff1f5;
+  --fondo-2: #e6e9ef;
+  --blanco: #ffffff;
+
+  --tinta: #4c4f69;
+  --borde: #ccd0da;
+
+  --primario: #15b6da; /* logo, botones y enlaces */
+  --primario-oscuro: #1294b1;
+  --acento: #fe640b; /* el nucleo del logo y los detalles */
+  --acento-oscuro: #e55900; /* los precios */
+  --verde: #40a02b;
+
+  --pie-fondo: #4c4f69;
+  --pie-texto: #eff1f5;
+
+  /* Sombras al estilo de los módulos Material */
+  --sombra-1:
+    0 1px 2px rgba(76, 79, 105, 0.08), 0 1px 3px rgba(76, 79, 105, 0.06);
+  --sombra-2:
+    0 2px 4px rgba(76, 79, 105, 0.08), 0 4px 12px rgba(76, 79, 105, 0.08);
+  --sombra-3:
+    0 6px 10px rgba(76, 79, 105, 0.1), 0 12px 28px rgba(76, 79, 105, 0.1);
+
+  /* Medidas */
+  --ancho: 1100px;
+  --radio: 14px; /* esquinas de las tarjetas */
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* salto entre secciones*/
+  scroll-behavior: smooth;
+  /* lugar arriba para que la barra fija no tape el título */
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--fondo);
+  color: var(--tinta);
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--primario);
+}
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   3. CONTENEDOR
+   ===================================================================== */
+.contenedor {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* =====================================================================
+   4. BOTONES
+   Redondeados y un efecto leve al pasar el mouse
+   ===================================================================== */
+.boton {
+  display: inline-block;
+  padding: 13px 26px;
+  background-color: var(--primario);
+  color: var(--blanco);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--sombra-2);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.boton:hover {
+  background-color: var(--primario-oscuro);
+  box-shadow: var(--sombra-3);
+  transform: translateY(-2px);
+}
+
+.boton:active {
+  transform: translateY(0);
+  box-shadow: var(--sombra-1);
+}
+
+.boton--chico {
+  padding: 11px 20px;
+  font-size: 14px;
+  align-self: flex-start;
+}
+
+.boton--acento {
+  background-color: var(--blanco);
+  color: var(--primario);
+}
+
+/* al pasar el mouse el boton se da vuelta: azul con texto blanco */
+.boton--acento:hover {
+  background-color: var(--primario-oscuro);
+  color: var(--blanco);
+}
+
+/* =====================================================================
+   5. ENCABEZADO FIJO Y NAVEGACIÓN
+   Con position: la barra queda siempre visible al bajar
+   ===================================================================== */
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--blanco);
+  box-shadow: var(--sombra-1);
+}
+
+.encabezado__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 30px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+/* logo: un chip con núcleo en el medio */
+.logo__marca {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.logo__marca-caja {
+  fill: none;
+  stroke: var(--primario);
+  stroke-width: 2.5;
+}
+
+.logo__marca-nucleo {
+  fill: var(--acento);
+}
+
+.logo__marca-pines {
+  fill: none;
+  stroke: var(--primario);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.nav__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+
+.nav__lista a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--tinta);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nav__lista a:hover {
+  color: var(--primario);
+  border-bottom-color: var(--primario);
+}
+
+/* =====================================================================
+   6. PORTADA
+   ===================================================================== */
+.portada {
+  background-color: var(--primario);
+  color: var(--blanco);
+}
+
+.portada__contenido {
+  padding-top: 96px;
+  padding-bottom: 96px;
+  max-width: 640px;
+}
+
+.portada__titulo {
+  font-size: 54px;
+  margin-bottom: 16px;
+}
+
+.portada__texto {
+  color: var(--blanco);
+  font-size: 18px;
+  margin-bottom: 28px;
+}
+
+/* =====================================================================
+   7. SECCIONES
+   ===================================================================== */
+.seccion {
+  padding: 72px 0;
+}
+
+.seccion--gris {
+  background-color: var(--fondo-2);
+}
+
+.seccion__titulo {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.seccion__bajada {
+  color: var(--tinta);
+  max-width: 60ch;
+  margin-bottom: 34px;
+}
+
+/* =====================================================================
+   8. PRODUCTOS (Flexbox)
+   ===================================================================== */
+.productos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.producto {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background-color: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-1);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.producto:hover {
+  box-shadow: var(--sombra-3);
+  transform: translateY(-4px);
+}
+
+.producto__foto {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  background-color: var(--fondo-2);
+  border: 1px solid var(--borde);
+}
+
+/* Para las piezas largas y bajas, como los discos */
+.producto__foto--baja {
+  height: 130px;
+}
+
+.producto__nombre {
+  font-size: 20px;
+  margin-top: 4px;
+}
+
+.producto__spec {
+  color: var(--tinta);
+  font-size: 15px;
+  flex: 1;
+}
+
+.producto__precio {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--acento-oscuro);
+}
+
+/* =====================================================================
+   9. NOTEBOOKS
+   ===================================================================== */
+.notebooks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.notebook {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background-color: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-1);
+}
+
+.notebook__foto {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 10px;
+  background-color: var(--fondo-2);
+}
+
+/* Los datos ocupan el resto de la tarjeta para que el precio y el boton
+   queden siempre abajo, iguales en las dos notebooks. */
+.notebook__datos {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+
+.notebook__nombre {
+  font-size: 23px;
+}
+
+.notebook__uso {
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+/* La lista de especificaciones */
+/* Es la pieza que absorbe el espacio sobrante. si una notebook tiene menos
+   datos que la otra la lista crece y el precio no sube. */
+.specs {
+  flex: 1;
+}
+
+.specs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 15px;
+  text-align: right;
+}
+
+.specs span {
+  color: var(--tinta);
+  flex-shrink: 0;
+}
+
+.notebook__precio {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--acento-oscuro);
+}
+
+/* =====================================================================
+   10. RESEÑAS (Grid)
+   ===================================================================== */
+.resenas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.resena {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px;
+  background-color: var(--blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-1);
+}
+
+.resena__texto {
+  font-size: 17px;
+  flex: 1;
+}
+
+.resena__autor {
+  color: var(--tinta);
+  font-size: 14px;
+}
+
+/* =====================================================================
+   11. CONTACTO Y FORMULARIO
+   ===================================================================== */
+.contacto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.contacto__lista {
+  margin-top: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--tinta);
+}
+
+.formulario {
+  display: grid;
+  gap: 8px;
+  padding: 28px;
+  background-color: var(--blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-2);
+}
+
+.formulario label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  color: var(--tinta);
+}
+
+.formulario input,
+.formulario textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background-color: var(--fondo);
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--tinta);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.formulario input:focus,
+.formulario textarea:focus {
+  outline: none;
+  border-color: var(--primario);
+  background-color: var(--blanco);
+}
+
+.formulario .boton {
+  margin-top: 20px;
+}
+
+/* =====================================================================
+   12. FOOTER
+   ===================================================================== */
+.pie {
+  padding: 48px 0;
+  background-color: var(--pie-fondo);
+  color: var(--pie-texto);
+}
+
+.pie__marca {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pie-texto);
+  margin-bottom: 12px;
+}
+
+.pie__texto {
+  font-size: 14px;
+  max-width: 90ch;
+  margin-bottom: 10px;
+}
+
+/* =====================================================================
+   13. MEDIA QUERIES
+   ===================================================================== */
+
+/* Tablet */
+@media (max-width: 860px) {
+  .notebooks,
+  .contacto {
+    grid-template-columns: 1fr;
+  }
+
+  .resenas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .portada__contenido {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .portada__titulo {
+    font-size: 38px;
+  }
+}
+
+/* Teléfono */
+@media (max-width: 600px) {
+  body {
+    font-size: 16px;
+  }
+
+  .encabezado__fila {
+    justify-content: flex-start;
+    gap: 6px 20px;
+  }
+
+  .nav {
+    width: 100%;
+  }
+
+  .nav__lista {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .nav__lista a {
+    font-size: 14px;
+  }
+
+  /* en el teléfono los textos chicos suben a 15px */
+  .specs li,
+  .producto__spec,
+  .notebook__uso,
+  .resena__autor,
+  .pie__texto {
+    font-size: 15px;
+  }
+
+  .seccion {
+    padding: 48px 0;
+  }
+
+  .seccion__titulo {
+    font-size: 26px;
+  }
+
+  .productos,
+  .resenas {
+    display: block;
+  }
+
+  .producto,
+  .resena {
+    margin-bottom: 20px;
+  }
+
+  .producto__foto,
+  .notebook__foto {
+    height: 210px;
+  }
+}

@@ -15,6 +15,7 @@
    12. Footer
    13. Carrito lateral y avisos
    14. Media queries
+   15. Menos movimiento (prefers-reduced-motion)
    ===================================================================== */
 
 /* =====================================================================
@@ -112,6 +113,11 @@ ul {
 
 a {
   color: var(--primario);
+}
+
+::selection {
+  background-color: var(--primario);
+  color: var(--blanco);
 }
 
 :focus-visible {
@@ -335,6 +341,11 @@ a {
    ===================================================================== */
 .portada {
   background-color: var(--primario);
+  background-image: linear-gradient(
+    135deg,
+    var(--primario) 0%,
+    var(--primario-oscuro) 100%
+  );
   color: var(--blanco);
 }
 
@@ -371,6 +382,17 @@ a {
   margin-bottom: 10px;
 }
 
+/* Una línea corta de acento debajo de cada título de sección. */
+.seccion__titulo::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background-color: var(--acento);
+}
+
 .seccion__bajada {
   color: var(--tinta);
   max-width: 60ch;
@@ -404,6 +426,11 @@ a {
 .producto:hover {
   box-shadow: var(--sombra-3);
   transform: translateY(-4px);
+}
+
+/* Cuando el teclado entra en la tarjeta, se nota igual que con el mouse. */
+.producto:focus-within {
+  box-shadow: var(--sombra-3);
 }
 
 /* El marco recorta la foto: al pasar el mouse la foto crece adentro. */
@@ -1149,5 +1176,23 @@ body.sin-scroll {
   .producto__foto,
   .notebook__foto {
     height: 210px;
+  }
+}
+
+/* =====================================================================
+   15. MENOS MOVIMIENTO, SI LA PERSONA LO PIDE
+   El sistema operativo puede avisar que se prefieren menos animaciones.
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

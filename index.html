@@ -21,7 +21,7 @@
 
     <!-- defer: el navegador descarga el script y lo ejecuta al final,
          cuando el HTML ya está leído. -->
-    <script src="app.js" defer></script>
+    <script src="script.js" defer></script>
   </head>
 
   <body>
@@ -70,7 +70,7 @@
           </ul>
         </nav>
 
-        <!-- Abre el panel del carrito. El número lo actualiza app.js. -->
+        <!-- Abre el panel del carrito. El número lo actualiza script.js. -->
         <button
           class="carrito-boton"
           id="abrir-carrito"
@@ -111,7 +111,7 @@
       </section>
 
       <!-- ============ COMPONENTES ============ -->
-      <!-- app.js pide productos.json y arma una tarjeta por cada producto. -->
+      <!-- script.js pide productos.json y arma una tarjeta por cada componente. -->
       <section class="seccion" id="productos">
         <div class="contenedor">
           <h2 class="seccion__titulo">Componentes</h2>
@@ -141,9 +141,9 @@
         <div class="contenedor">
           <h2 class="seccion__titulo">Notebooks</h2>
           <p class="seccion__bajada">
-            Equipos para oficina y estudio. Les cambiamos la batería, los
-            revisamos completo y los probamos cuarenta y ocho horas antes de
-            entregarlos.
+            Equipos para oficina y estudio, con las especificaciones a la vista.
+            El listado se actualiza desde una API pública: precios y
+            disponibilidad cambian sin tocar el código.
           </p>
 
           <div class="notebooks" id="lista-notebooks"></div>
@@ -244,7 +244,7 @@
     </main>
 
     <!-- ============ CARRITO LATERAL ============ -->
-    <!-- Lo abre el botón del encabezado. El contenido lo dibuja app.js. -->
+    <!-- Lo abre el botón del encabezado. El contenido lo dibuja script.js. -->
     <div class="velo" id="velo"></div>
 
     <aside
@@ -303,15 +303,15 @@
           reales del local antes de publicar.
         </p>
         <p class="pie__texto">
-          Fotos reales de cada producto, con autor y licencia: RTX 4090, de
+          Fotos de los componentes, con autor y licencia: RTX 4090, de
           Benlisquare (CC BY-SA 4.0) · Ryzen 7 5800X, de Michael Wolf (CC BY-SA
           3.0) · Samsung 980 PRO, de D-Kuru (CC BY-SA 4.0) · módulo DDR4, de
-          PantheraLeo1359531 (CC BY 4.0) · HP EliteBook 840 G8, de Infinatious
-          (CC BY-SA 4.0) · ThinkPad T14 Gen 2, de ThinhproVN (CC BY-SA 4.0) ·
-          placa ASRock AB350M, de Ilya Plekhanov (CC BY-SA 4.0) · gabinete
-          Kolink, de PantheraLeo1359531 (CC BY 4.0) · fuente modular, de
-          Project Kei (CC BY-SA 4.0) · cooler Noctua, de Eric Gaba (CC BY-SA
-          3.0). Licencias en commons.wikimedia.org.
+          PantheraLeo1359531 (CC BY 4.0) · placa ASRock AB350M, de Ilya
+          Plekhanov (CC BY-SA 4.0) · gabinete Kolink, de PantheraLeo1359531 (CC
+          BY 4.0) · fuente modular, de Project Kei (CC BY-SA 4.0) · cooler
+          Noctua, de Eric Gaba (CC BY-SA 3.0). Licencias en
+          commons.wikimedia.org. Las notebooks y sus fotos se muestran con datos
+          de demostración de DummyJSON (dummyjson.com).
         </p>
       </div>
     </footer>

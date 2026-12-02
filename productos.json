@@ -104,44 +104,5 @@
       "etiqueta": null,
       "stock": 7
     }
-  ],
-  "notebooks": [
-    {
-      "id": "hp-elitebook-840-g8",
-      "nombre": "HP EliteBook 840 G8",
-      "uso": "Para oficina. refurbished, con seis meses de garantía.",
-      "specs": [
-        { "dato": "Procesador", "valor": "Intel Core i5 o i7 de 11.ª generación" },
-        { "dato": "Memoria", "valor": "8 o 16 GB DDR4" },
-        { "dato": "Disco", "valor": "SSD de 256 o 512 GB" },
-        { "dato": "Sistema", "valor": "Windows 10 Pro" },
-        { "dato": "Conectividad", "valor": "USB-C, USB-A, HDMI y Ethernet" }
-      ],
-      "precio": 329,
-      "foto": "assets/hp-elitebook-840-g8.png",
-      "alt": "Notebook HP EliteBook 840 G8 abierta, de plateada, con el logo de HP en el marco de la pantalla.",
-      "ancho": 1920,
-      "alto": 1773,
-      "stock": 2
-    },
-    {
-      "id": "lenovo-thinkpad-t14",
-      "nombre": "Lenovo ThinkPad T14 Gen 2 AMD",
-      "uso": "Para estudio y trabajo. refurbished, como nuevo.",
-      "specs": [
-        { "dato": "Procesador", "valor": "AMD Ryzen PRO de 6000" },
-        { "dato": "Pantalla", "valor": "14 pulgadas" },
-        { "dato": "Memoria", "valor": "16 GB DDR4 (ampliable)" },
-        { "dato": "Disco", "valor": "SSD NVMe de 512 GB" },
-        { "dato": "Sistema", "valor": "Windows 11 Pro" },
-        { "dato": "Conectividad", "valor": "Thunderbolt 4, USB-A, HDMI" }
-      ],
-      "precio": 429,
-      "foto": "assets/lenovo-thinkpad-t14-gen-2-amd.jpg",
-      "alt": "Notebook Lenovo ThinkPad T14 Gen 2 con AMD abierta sobre un escritorio de madera.",
-      "ancho": 1920,
-      "alto": 1280,
-      "stock": 1
-    }
   ]
 }

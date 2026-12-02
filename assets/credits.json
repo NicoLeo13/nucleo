@@ -1,53 +1,5 @@
 [
   {
-    "file": "assets/hp-elitebook-840-g8.png",
-    "media": "image",
-    "ref": "openverse:185ee871-2da4-4fc6-b65e-b949278b8939",
-    "title": "HP EliteBook 840 G8",
-    "creator": "Infinatious",
-    "creatorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Infinatious&action=edit&redlink=1",
-    "date": null,
-    "license": "CC BY-SA 4.0",
-    "licenseCode": "by-sa",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "creditRequired": true,
-    "page": "https://commons.wikimedia.org/w/index.php?curid=115073042",
-    "via": "Wikimedia Commons",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/HP_EliteBook_840_G8.png/1920px-HP_EliteBook_840_G8.png",
-    "width": 1920,
-    "height": 1773,
-    "bytes": 1053117,
-    "credit": "\"HP EliteBook 840 G8\" by Infinatious, CC BY-SA 4.0, via Wikimedia Commons",
-    "notes": [
-      "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
-    ],
-    "saved": "2026-10-13T19:26:41.266Z"
-  },
-  {
-    "file": "assets/lenovo-thinkpad-t14-gen-2-amd.jpg",
-    "media": "image",
-    "ref": "openverse:17e803e8-c99d-467b-98fd-c5bbde4082fe",
-    "title": "Lenovo ThinkPad T14 Gen 2 AMD",
-    "creator": "ThinhproVN",
-    "creatorUrl": "https://commons.wikimedia.org/w/index.php?title=User:ThinhproVN&action=edit&redlink=1",
-    "date": null,
-    "license": "CC BY-SA 4.0",
-    "licenseCode": "by-sa",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "creditRequired": true,
-    "page": "https://commons.wikimedia.org/w/index.php?curid=139120996",
-    "via": "Wikimedia Commons",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Lenovo_ThinkPad_T14_Gen_2_AMD.jpg/1920px-Lenovo_ThinkPad_T14_Gen_2_AMD.jpg",
-    "width": 1920,
-    "height": 1280,
-    "bytes": 358879,
-    "credit": "\"Lenovo ThinkPad T14 Gen 2 AMD\" by ThinhproVN, CC BY-SA 4.0, via Wikimedia Commons",
-    "notes": [
-      "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
-    ],
-    "saved": "2026-10-13T19:26:44.259Z"
-  },
-  {
     "file": "assets/asus-strix-rtx-4090-operational-corner-view.jpg",
     "media": "image",
     "ref": "openverse:d483e9dd-63bd-449e-813d-b5c3b093367a",

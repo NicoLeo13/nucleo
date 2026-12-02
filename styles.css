@@ -607,16 +607,29 @@ a {
   box-shadow: var(--sombra-1);
 }
 
+.notebook--esqueleto {
+  pointer-events: none;
+}
+
+.notebook--esqueleto .esqueleto--foto {
+  height: 280px;
+}
+
 /* Un mensaje que ocupa todo el ancho de la grilla. */
 .estado {
   grid-column: 1 / -1;
   display: grid;
   gap: 6px;
+  justify-items: start;
   padding: 20px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   background-color: var(--blanco);
   font-size: 15px;
+}
+
+.estado .boton {
+  margin-top: 8px;
 }
 
 .estado--error {
@@ -666,8 +679,12 @@ a {
 }
 
 .notebook__uso {
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--tinta);
   font-size: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 /* La lista de especificaciones */

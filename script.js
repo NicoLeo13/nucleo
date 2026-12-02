@@ -1,18 +1,20 @@
 /* ============================================================================
-   Núcleo · app.js
+   Núcleo · script.js
    ----------------------------------------------------------------------------
    Todo el JavaScript de la página, en el orden en que se lee:
 
    1. Datos y utilidades
-   2. Cargar el catálogo (async / await)
+   2. Cargar los datos (async / await)
    3. Dibujar los productos en el DOM
    4. El carrito (localStorage) y la compra
-   5. Eventos
-   6. Arranque
+   5. El formulario de contacto
+   6. Eventos
+   7. Arranque
 
-   La página abre con un servidor local (`python3 -m http.server 8000`) porque
-   los productos se piden con `fetch`. Sin servidor, el navegador no deja leer
-   `productos.json` desde `file://`.
+   Los componentes se leen de `productos.json` y las notebooks llegan desde una
+   API REST pública con `fetch`. Por eso la página necesita un servidor local
+   (`python3 -m http.server 8000`): desde `file://` el navegador bloquea la
+   lectura del JSON.
    ============================================================================ */
 
 "use strict";
@@ -21,7 +23,7 @@
    1. DATOS Y UTILIDADES
    ============================================================================ */
 
-// Los dos catálogos. Se llenan cuando termina `cargarCatalogo()`.
+// Los dos catálogos. Los componentes salen del JSON y las notebooks de la API.
 let catalogo = { componentes: [], notebooks: [] };
 
 // El carrito guarda solo el id y la cantidad: {"id": "rtx-4090", "cantidad": 2}.
@@ -59,12 +61,19 @@ const botonComprar = $("#comprar");
 const aviso = $("#aviso");
 
 /* ============================================================================
-   2. CARGAR EL CATÁLOGO (async / await)
-   `fetch` pide un archivo por la red. `await` espera la respuesta sin
-   bloquear el resto de la página: mientras llega, el navegador sigue vivo.
+   2. CARGAR LOS DATOS (async / await)
+   `fetch` pide datos por la red. `await` espera la respuesta sin bloquear el
+   resto de la página: mientras llega, el navegador sigue vivo.
+
+   Los componentes son ocho, siempre los mismos, y viven en el repositorio.
+   Las notebooks se piden a una API REST pública (DummyJSON) para tener un
+   catálogo que no hay que mantener a mano.
    ============================================================================ */
 
-async function cargarCatalogo() {
+const API_NOTEBOOKS =
+  "https://dummyjson.com/products/category/laptops?limit=6";
+
+async function cargarComponentes() {
   const respuesta = await fetch("productos.json");
 
   // `fetch` no falla solo porque el servidor responda con un error:
@@ -74,11 +83,56 @@ async function cargarCatalogo() {
   }
 
   const datos = await respuesta.json();
-  return datos;
+  return datos.componentes;
+}
+
+async function cargarNotebooks() {
+  const respuesta = await fetch(API_NOTEBOOKS);
+
+  if (!respuesta.ok) {
+    throw new Error(`La API respondió ${respuesta.status}`);
+  }
+
+  const datos = await respuesta.json();
+
+  // La API devuelve los campos con otros nombres. `adaptarNotebook` los
+  // traduce a la misma forma que usan los componentes, así las dos tarjetas
+  // se dibujan con el mismo código.
+  return datos.products.map(adaptarNotebook);
+}
+
+// La API devuelve la garantía en inglés. Traducimos los valores conocidos.
+const GARANTIAS = {
+  "1 year warranty": "1 año",
+  "2 year warranty": "2 años",
+  "3 year warranty": "3 años",
+  "5 year warranty": "5 años",
+  "Lifetime warranty": "De por vida",
+  "No warranty": "Sin garantía",
+};
+
+function adaptarNotebook(producto) {
+  return {
+    id: `api-${producto.id}`,
+    nombre: producto.title,
+    precio: producto.price,
+    foto: producto.thumbnail,
+    alt: `Notebook ${producto.title}`,
+    stock: producto.stock,
+    uso: `Notebook ${producto.brand} para trabajo y estudio.`,
+    specs: [
+      { dato: "Marca", valor: producto.brand ?? "Sin dato" },
+      {
+        dato: "Garantía",
+        valor: GARANTIAS[producto.warrantyInformation] ?? "Consultar",
+      },
+      { dato: "Valoración", valor: `${producto.rating} de 5` },
+    ],
+  };
 }
 
 // Mientras los productos viajan, mostramos tarjetas grises del mismo tamaño.
-function mostrarEsqueletos() {
+function mostrarEsqueletosComponentes() {
   const esqueleto = () => {
     const item = document.createElement("li");
     item.className = "producto producto--esqueleto";
@@ -94,6 +148,23 @@ function mostrarEsqueletos() {
   listaComponentes.replaceChildren(esqueleto(), esqueleto(), esqueleto(), esqueleto());
   listaComponentes.setAttribute("aria-busy", "true");
   listaComponentes.classList.add("productos--cargando");
+}
+
+function mostrarEsqueletosNotebooks() {
+  const esqueleto = () => {
+    const item = document.createElement("article");
+    item.className = "notebook notebook--esqueleto";
+    item.innerHTML = `
+      <div class="esqueleto esqueleto--foto"></div>
+      <div class="esqueleto esqueleto--titulo"></div>
+      <div class="esqueleto esqueleto--texto"></div>
+      <div class="esqueleto esqueleto--precio"></div>
+    `;
+    return item;
+  };
+
+  listaNotebooks.replaceChildren(esqueleto(), esqueleto());
+  listaNotebooks.setAttribute("aria-busy", "true");
 }
 
 // Si `fetch` falla, en vez de dejar la página vacía explicamos qué pasó.
@@ -119,6 +190,32 @@ function mostrarErrorCatalogo(error) {
   // Sin catálogo no hay precios ni nombres: el carrito no puede funcionar.
   // Lo desactivamos para no mostrar un carrito vacío que confunda.
   botonCarrito.disabled = true;
+}
+
+// Si la API de notebooks no responde, la sección queda con un aviso y un botón
+// para volver a intentar. Así el resto de la página sigue funcionando.
+function mostrarErrorNotebooks(error) {
+  console.error("No se pudo cargar la lista de notebooks:", error);
+
+  listaNotebooks.setAttribute("aria-busy", "false");
+
+  const mensaje = document.createElement("div");
+  mensaje.className = "estado estado--error";
+
+  const titulo = document.createElement("strong");
+  titulo.textContent = "No pudimos cargar las notebooks.";
+
+  const detalle = document.createElement("span");
+  detalle.textContent = "Revisá la conexión y probá otra vez.";
+
+  const reintentar = document.createElement("button");
+  reintentar.className = "boton boton--chico";
+  reintentar.type = "button";
+  reintentar.id = "reintentar-notebooks";
+  reintentar.textContent = "Reintentar";
+
+  mensaje.append(titulo, detalle, reintentar);
+  listaNotebooks.replaceChildren(mensaje);
 }
 
 /* ============================================================================
@@ -235,12 +332,33 @@ function tarjetaNotebook(producto) {
   return item;
 }
 
-function dibujarCatalogo() {
+function dibujarComponentes() {
   listaComponentes.replaceChildren(...catalogo.componentes.map(tarjetaComponente));
   listaComponentes.setAttribute("aria-busy", "false");
   listaComponentes.classList.remove("productos--cargando");
+}
 
+function dibujarNotebooks() {
   listaNotebooks.replaceChildren(...catalogo.notebooks.map(tarjetaNotebook));
+  listaNotebooks.setAttribute("aria-busy", "false");
+}
+
+// Se usa cuando la API falló y la persona toca "Reintentar".
+async function reintentarNotebooks() {
+  mostrarEsqueletosNotebooks();
+
+  try {
+    catalogo.notebooks = await cargarNotebooks();
+    dibujarNotebooks();
+
+    // Puede haber productos de la API guardados en el carrito: ahora que
+    // conocemos sus precios, los volvemos a dibujar.
+    normalizarCarrito();
+    guardarCarrito();
+    dibujarCarrito();
+  } catch (error) {
+    mostrarErrorNotebooks(error);
+  }
 }
 
 /* ============================================================================
@@ -569,6 +687,11 @@ document.addEventListener("click", (evento) => {
 
   if (evento.target.closest("#comprar")) {
     finalizarCompra();
+    return;
+  }
+
+  if (evento.target.closest("#reintentar-notebooks")) {
+    reintentarNotebooks();
   }
 });
 
@@ -584,19 +707,36 @@ document.addEventListener("keydown", (evento) => {
    ============================================================================ */
 
 async function iniciar() {
-  mostrarEsqueletos();
+  mostrarEsqueletosComponentes();
+  mostrarEsqueletosNotebooks();
 
-  try {
-    catalogo = await cargarCatalogo();
-    dibujarCatalogo();
+  // Pedimos las dos fuentes a la vez. `allSettled` espera a las dos y no
+  // corta todo si una falla: cada sección muestra su propio estado.
+  const [componentes, notebooks] = await Promise.allSettled([
+    cargarComponentes(),
+    cargarNotebooks(),
+  ]);
 
-    // El carrito se lee recién ahora: para dibujarlo hacen falta los precios
-    // y los nombres del catálogo. Si el catálogo no cargó, no lo tocamos.
+  if (componentes.status === "fulfilled") {
+    catalogo.componentes = componentes.value;
+    dibujarComponentes();
+  } else {
+    mostrarErrorCatalogo(componentes.reason);
+  }
+
+  if (notebooks.status === "fulfilled") {
+    catalogo.notebooks = notebooks.value;
+    dibujarNotebooks();
+  } else {
+    mostrarErrorNotebooks(notebooks.reason);
+  }
+
+  // El carrito se lee recién ahora: para dibujarlo hacen falta los precios
+  // y los nombres del catálogo. Si el catálogo no cargó, no lo tocamos.
+  if (catalogo.componentes.length > 0) {
     normalizarCarrito();
     guardarCarrito();
     dibujarCarrito();
-  } catch (error) {
-    mostrarErrorCatalogo(error);
   }
 }
 

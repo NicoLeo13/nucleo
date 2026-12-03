@@ -763,17 +763,22 @@ a {
 
 .formulario {
   display: grid;
-  gap: 8px;
+  gap: 16px;
   padding: 28px;
   background-color: var(--blanco);
   border-radius: var(--radio);
   box-shadow: var(--sombra-2);
 }
 
+/* Cada campo agrupa su etiqueta, su control y su mensaje de error. */
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
 .formulario label {
   font-size: 14px;
   font-weight: 600;
-  margin-top: 10px;
   color: var(--tinta);
 }
 
@@ -794,13 +799,40 @@ a {
 
 .formulario input:focus,
 .formulario textarea:focus {
-  outline: none;
   border-color: var(--primario);
   background-color: var(--blanco);
 }
 
+/* El borde rojo lo pone script.js con aria-invalid. */
+.formulario input[aria-invalid="true"],
+.formulario textarea[aria-invalid="true"] {
+  border-color: var(--peligro);
+  background-color: var(--blanco);
+}
+
+.campo__error {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--peligro);
+}
+
+.formulario__estado {
+  min-height: 20px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.formulario__estado--ok {
+  color: var(--verde);
+}
+
+.formulario__estado--error {
+  color: var(--peligro);
+}
+
 .formulario .boton {
-  margin-top: 20px;
+  margin-top: 4px;
 }
 
 /* =====================================================================

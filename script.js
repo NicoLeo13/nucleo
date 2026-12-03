@@ -649,7 +649,104 @@ function mostrarAviso(mensaje) {
 }
 
 /* ============================================================================
-   5. EVENTOS
+   5. EL FORMULARIO DE CONTACTO
+   El formulario no se envía a ningún servidor: validamos acá y mostramos el
+   resultado. Es una demostración, igual que la compra del carrito.
+   ============================================================================ */
+
+const formulario = $("#formulario-contacto");
+const estadoFormulario = $("#formulario-estado");
+
+const campos = {
+  nombre: $("#nombre"),
+  email: $("#email"),
+  mensaje: $("#mensaje"),
+};
+
+// Un correo tiene que tener algo, una arroba, un dominio y un punto.
+const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+
+// Cada campo sabe cómo revisarse y qué decir si está mal.
+const VALIDADORES = {
+  nombre: (valor) =>
+    valor.trim().length >= 2 ? "" : "Escribí tu nombre (dos letras o más).",
+  email: (valor) =>
+    CORREO_VALIDO.test(valor.trim())
+      ? ""
+      : "Escribí un correo válido, por ejemplo nombre@correo.com.",
+  mensaje: (valor) =>
+    valor.trim().length >= 10
+      ? ""
+      : "Contanos qué necesitás (al menos 10 caracteres).",
+};
+
+function marcarCampo(campo, mensaje) {
+  // `aria-invalid` pinta el borde de rojo y avisa a los lectores de pantalla.
+  campo.setAttribute("aria-invalid", mensaje ? "true" : "false");
+  $(`#error-${campo.id}`).textContent = mensaje;
+}
+
+function validarCampo(campo) {
+  const mensaje = VALIDADORES[campo.id](campo.value);
+  marcarCampo(campo, mensaje);
+  return mensaje === "";
+}
+
+function validarFormulario() {
+  const resultados = Object.values(campos).map(validarCampo);
+  return resultados.every(Boolean);
+}
+
+function limpiarErrores() {
+  Object.values(campos).forEach((campo) => {
+    campo.removeAttribute("aria-invalid");
+    $(`#error-${campo.id}`).textContent = "";
+  });
+}
+
+function mostrarEstadoFormulario(mensaje, tipo) {
+  estadoFormulario.textContent = mensaje;
+  estadoFormulario.className = "formulario__estado";
+  if (tipo) estadoFormulario.classList.add(`formulario__estado--${tipo}`);
+}
+
+formulario.addEventListener("submit", (evento) => {
+  // Sin esto el navegador recargaría la página y perderíamos lo escrito.
+  evento.preventDefault();
+
+  if (!validarFormulario()) {
+    mostrarEstadoFormulario("Revisá los campos marcados.", "error");
+
+    const primero = Object.values(campos).find(
+      (campo) => campo.getAttribute("aria-invalid") === "true",
+    );
+    primero?.focus();
+    return;
+  }
+
+  const nombre = campos.nombre.value.trim().split(" ")[0];
+  mostrarEstadoFormulario(
+    `¡Gracias, ${nombre}! Recibimos tu consulta y te respondemos dentro del día hábil.`,
+    "ok",
+  );
+
+  formulario.reset();
+  limpiarErrores();
+});
+
+// Mientras se escribe, el error del campo se corrige solo. Al salir del campo
+// se valida igual, para avisar si quedó vacío.
+Object.values(campos).forEach((campo) => {
+  campo.addEventListener("input", () => {
+    mostrarEstadoFormulario("");
+    if (campo.getAttribute("aria-invalid") === "true") validarCampo(campo);
+  });
+
+  campo.addEventListener("blur", () => validarCampo(campo));
+});
+
+/* ============================================================================
+   6. EVENTOS
    Un solo `click` en todo el documento escucha a los botones que se crean
    después, aunque no existan todavía cuando arranca la página.
    ============================================================================ */
@@ -701,7 +798,7 @@ document.addEventListener("keydown", (evento) => {
 });
 
 /* ============================================================================
-   6. ARRANQUE
+   7. ARRANQUE
    El `<script>` lleva `defer`, así que el HTML ya está leído cuando esto
    corre: podemos buscar los elementos sin esperar `DOMContentLoaded`.
    ============================================================================ */

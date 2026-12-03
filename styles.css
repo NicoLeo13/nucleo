@@ -8,7 +8,7 @@
    5. Header fijo y navegación
    6. Portada
    7. Secciones
-   8. Productos (Grid)
+   8. Productos (Flexbox)
    9. Notebooks
    10. Reseñas (Grid)
    11. Contacto y formulario
@@ -373,8 +373,14 @@ a {
   padding: 72px 0;
 }
 
+/* Las secciones grises llevan un degradé suave en vez de un color plano. */
 .seccion--gris {
   background-color: var(--fondo-2);
+  background-image: linear-gradient(
+    180deg,
+    var(--fondo) 0%,
+    var(--fondo-2) 100%
+  );
 }
 
 .seccion__titulo {
@@ -400,17 +406,20 @@ a {
 }
 
 /* =====================================================================
-   8. PRODUCTOS (CSS Grid)
-   La grilla reparte las tarjetas sola: caben todas las que entren.
+   8. PRODUCTOS (Flexbox)
+   Las tarjetas se ponen una al lado de la otra y bajan solas cuando no
+   entran. `flex: 1 1 240px` significa: arrancá en 240px, podés crecer para
+   llenar la fila y podés encogerte hasta pasar a la línea de abajo.
    ===================================================================== */
 .productos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 24px;
 }
 
 .producto {
   display: flex;
+  flex: 1 1 240px;
   flex-direction: column;
   gap: 10px;
   padding: 18px;
@@ -717,11 +726,21 @@ a {
 
 /* =====================================================================
    10. RESEÑAS (Grid)
+   Dos columnas parejas. La reseña destacada ocupa la fila de arriba entera,
+   así la grilla reparte el contenido en vez de dejar un hueco.
    ===================================================================== */
 .resenas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
+}
+
+.resena--destacada {
+  grid-column: 1 / -1;
+}
+
+.resena--destacada .resena__texto {
+  font-size: 20px;
 }
 
 .resena {
@@ -1127,10 +1146,6 @@ body.sin-scroll {
     grid-template-columns: 1fr;
   }
 
-  .resenas {
-    grid-template-columns: 1fr 1fr;
-  }
-
   /* El logo, los cinco enlaces y el carrito tienen que entrar en una fila. */
   .encabezado__fila {
     justify-content: flex-start;
@@ -1213,16 +1228,12 @@ body.sin-scroll {
     font-size: 26px;
   }
 
-  .productos {
+  .resenas {
     grid-template-columns: 1fr;
   }
 
-  .resenas {
-    display: block;
-  }
-
-  .resena {
-    margin-bottom: 20px;
+  .resena--destacada {
+    grid-column: auto;
   }
 
   .producto__foto,

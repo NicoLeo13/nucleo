@@ -794,7 +794,37 @@ document.addEventListener("click", (evento) => {
 
 document.addEventListener("keydown", (evento) => {
   const abierto = panelCarrito.classList.contains("carrito--abierto");
-  if (evento.key === "Escape" && abierto) cerrarCarrito();
+  if (!abierto) return;
+
+  if (evento.key === "Escape") {
+    cerrarCarrito();
+    return;
+  }
+
+  // Con el carrito abierto, el Tab no se escapa hacia la página de atrás.
+  if (evento.key === "Tab") {
+    const enfocables = [
+      ...panelCarrito.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((elemento) => elemento.closest("[hidden]") === null);
+
+    if (enfocables.length === 0) {
+      evento.preventDefault();
+      return;
+    }
+
+    const primero = enfocables[0];
+    const ultimo = enfocables[enfocables.length - 1];
+
+    if (evento.shiftKey && document.activeElement === primero) {
+      evento.preventDefault();
+      ultimo.focus();
+    } else if (!evento.shiftKey && document.activeElement === ultimo) {
+      evento.preventDefault();
+      primero.focus();
+    }
+  }
 });
 
 /* ============================================================================

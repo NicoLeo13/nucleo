@@ -125,6 +125,32 @@ a {
   outline-offset: 3px;
 }
 
+/* Enlace para saltar el menú con el teclado: invisible hasta que se enfoca. */
+.salto {
+  position: absolute;
+  z-index: 50;
+  top: -100px;
+  left: 16px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: var(--tinta);
+  color: var(--blanco);
+  font-weight: 600;
+}
+
+.salto:focus {
+  top: 12px;
+}
+
+/* Al saltar al contenido no queremos un recuadro sobre todo el main. */
+#contenido {
+  scroll-margin-top: 72px;
+}
+
+#contenido:focus {
+  outline: none;
+}
+
 /* =====================================================================
    3. CONTENEDOR
    ===================================================================== */
@@ -371,6 +397,8 @@ a {
    ===================================================================== */
 .seccion {
   padding: 72px 0;
+  /* que el menú fijo no tape el título al saltar con el teclado */
+  scroll-margin-top: 72px;
 }
 
 /* Las secciones grises llevan un degradé suave en vez de un color plano. */
